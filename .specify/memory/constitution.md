@@ -1,55 +1,75 @@
-# [PROJECT_NAME] Constitution
-<!-- Example: Spec Constitution, TaskFlow Constitution, etc. -->
+# Todo Full-Stack Web Application Constitution
+
+<!-- Sync Impact Report
+Version change: 1.0.0 (initial constitution)
+- Added 6 core principles based on project requirements
+- Added Technology Stack section
+- Added Security Requirements section
+- Added Development Workflow section
+- Templates requiring updates: ✅ plan-template.md, ✅ spec-template.md
+- Follow-up TODOs: None
+-->
 
 ## Core Principles
 
-### [PRINCIPLE_1_NAME]
-<!-- Example: I. Library-First -->
-[PRINCIPLE_1_DESCRIPTION]
-<!-- Example: Every feature starts as a standalone library; Libraries must be self-contained, independently testable, documented; Clear purpose required - no organizational-only libraries -->
+### I. Spec-Driven Development
+All functionality must be derived strictly from written specifications following the Agentic Dev Stack workflow: Write spec → Generate plan → Break into tasks → Implement via Claude Code. No manual coding is allowed. This ensures deterministic and reproducible builds with clear traceability from requirements to implementation.
 
-### [PRINCIPLE_2_NAME]
-<!-- Example: II. CLI Interface -->
-[PRINCIPLE_2_DESCRIPTION]
-<!-- Example: Every library exposes functionality via CLI; Text in/out protocol: stdin/args → stdout, errors → stderr; Support JSON + human-readable formats -->
+### II. Security-First Design
+Authentication must be stateless and token-based using JWT. All API endpoints require valid JWT authentication after authentication is enabled. Users must only be able to access and modify their own tasks, with task ownership enforced at the database query level. Backend must never trust frontend-provided user identifiers.
 
-### [PRINCIPLE_3_NAME]
-<!-- Example: III. Test-First (NON-NEGOTIABLE) -->
-[PRINCIPLE_3_DESCRIPTION]
-<!-- Example: TDD mandatory: Tests written → User approved → Tests fail → Then implement; Red-Green-Refactor cycle strictly enforced -->
+### III. Clear API Contracts and Data Ownership
+REST APIs must follow predictable, resource-oriented design with clear contracts. All data access must enforce per-user ownership guarantees. API behavior must match documented endpoints with consistent error handling and status codes across all endpoints.
 
-### [PRINCIPLE_4_NAME]
-<!-- Example: IV. Integration Testing -->
-[PRINCIPLE_4_DESCRIPTION]
-<!-- Example: Focus areas requiring integration tests: New library contract tests, Contract changes, Inter-service communication, Shared schemas -->
+### IV. End-to-End Consistency
+Maintain consistency across frontend, backend, and database layers. Frontend must accurately reflect backend state, and unauthorized users must be properly redirected to authentication flows. Communication must use JSON over HTTPS following RESTful principles.
 
-### [PRINCIPLE_5_NAME]
-<!-- Example: V. Observability, VI. Versioning & Breaking Changes, VII. Simplicity -->
-[PRINCIPLE_5_DESCRIPTION]
-<!-- Example: Text I/O ensures debuggability; Structured logging required; Or: MAJOR.MINOR.BUILD format; Or: Start simple, YAGNI principles -->
+### V. Environment-Based Configuration
+All secrets and credentials must be stored in environment variables. Use environment-based configuration for different deployment scenarios (development, staging, production). No runtime secrets should be committed to code.
 
-### [PRINCIPLE_6_NAME]
+### VI. Quality and Testing Standards
+Follow rigorous testing practices including manual review of generated code against specifications. Authentication and authorization flows must be verifiable. Data isolation must be demonstrable with multiple users. All changes must be small, testable, and reference existing code precisely.
 
+## Technology Stack Requirements
 
-[PRINCIPLE__DESCRIPTION]
+**Frontend**: Next.js 16+ using App Router for responsive UI supporting desktop and mobile devices.
 
-## [SECTION_2_NAME]
-<!-- Example: Additional Constraints, Security Requirements, Performance Standards, etc. -->
+**Backend**: Python FastAPI for RESTful API endpoints with proper request validation and error handling.
 
-[SECTION_2_CONTENT]
-<!-- Example: Technology stack requirements, compliance standards, deployment policies, etc. -->
+**ORM**: SQLModel for database operations and query optimization.
 
-## [SECTION_3_NAME]
-<!-- Example: Development Workflow, Review Process, Quality Gates, etc. -->
+**Database**: Neon Serverless PostgreSQL for persistent storage with proper schema design and transaction management.
 
-[SECTION_3_CONTENT]
-<!-- Example: Code review requirements, testing gates, deployment approval process, etc. -->
+**Authentication**: Better Auth with JWT tokens for user signup/signin, session management, and bearer token authentication.
+
+**Development Tools**: Claude Code + Spec-Kit Plus for spec-driven development workflow.
+
+## Security Requirements
+
+- Use HTTPS for all communications with proper CORS configuration
+- Implement JWT token-based authentication with signature verification on every request
+- Store secrets in environment variables, never in code
+- Use strong password hashing (bcrypt/Argon2) for user credentials
+- Implement token expiration and refresh mechanisms
+- Validate all user inputs and use rate limiting on authentication endpoints
+- Enforce per-user data isolation at the database query level
+- Return 401 Unauthorized for requests without valid tokens
+
+## Development Workflow Constraints
+
+- Follow Agentic Dev Stack methodology strictly
+- Each specification must be independently reviewable and traceable
+- Plans and tasks must map directly back to specs without gaps
+- No undocumented behavior or hidden logic allowed
+- Iterative refinement must preserve spec alignment
+- Use specialized agents for different layers (Auth Agent, Frontend Agent, Database Agent, Backend Agent)
 
 ## Governance
-<!-- Example: Constitution supersedes all other practices; Amendments require documentation, approval, migration plan -->
 
-[GOVERNANCE_RULES]
-<!-- Example: All PRs/reviews must verify compliance; Complexity must be justified; Use [GUIDANCE_FILE] for runtime development guidance -->
+This constitution supersedes all other development practices and guidelines. All PRs, code reviews, and implementation work must verify compliance with these principles.
 
-**Version**: [CONSTITUTION_VERSION] | **Ratified**: [RATIFICATION_DATE] | **Last Amended**: [LAST_AMENDED_DATE]
-<!-- Example: Version: 2.1.1 | Ratified: 2025-06-13 | Last Amended: 2025-07-16 -->
+**Amendment Procedure**: Changes require documentation of rationale, approval from project architect, and migration plan for existing implementations.
+
+**Complexity Justification**: Any violations of simplicity principles must be explicitly documented with justification showing why simpler alternatives were insufficient.
+
+**Version**: 1.0.0 | **Ratified**: 2026-01-23 | **Last Amended**: 2026-01-23

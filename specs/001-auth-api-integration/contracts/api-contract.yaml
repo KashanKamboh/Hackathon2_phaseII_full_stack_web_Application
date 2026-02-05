@@ -1,0 +1,256 @@
+# API Contract: Authentication & Secure API Integration
+
+## Base URL
+```
+https://api.example.com
+```
+
+## Authentication
+All protected endpoints require a valid JWT token in the Authorization header:
+```
+Authorization: Bearer <jwt_token>
+```
+
+## Common Response Format
+
+### Success Response
+```json
+{
+  "success": true,
+  "data": { ... },
+  "message": "Operation successful"
+}
+```
+
+### Error Response
+```json
+{
+  "success": false,
+  "error": {
+    "code": "ERROR_CODE",
+    "message": "Descriptive error message"
+  }
+}
+```
+
+## Endpoints
+
+### 1. Token Verification
+```
+GET /auth/verify
+```
+
+#### Headers
+- `Authorization: Bearer <jwt_token>`
+
+#### Responses
+- `200 OK`: Token is valid
+  ```json
+  {
+    "success": true,
+    "data": {
+      "valid": true,
+      "user_id": "user123",
+      "expires_at": "2023-01-01T01:00:00Z"
+    },
+    "message": "Token verified successfully"
+  }
+  ```
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: Token valid but insufficient permissions
+- `500 Internal Server Error`: Server error
+
+### 2. Token Refresh (if implemented)
+```
+POST /auth/refresh
+```
+
+#### Headers
+- `Authorization: Bearer <refresh_token>`
+- `Content-Type: application/json`
+
+#### Request Body
+```json
+{}
+```
+
+#### Responses
+- `200 OK`: Token refreshed successfully
+  ```json
+  {
+    "success": true,
+    "data": {
+      "access_token": "new_jwt_token",
+      "token_type": "bearer",
+      "expires_in": 1800
+    },
+    "message": "Token refreshed successfully"
+  }
+  ```
+- `401 Unauthorized`: Invalid or expired refresh token
+- `500 Internal Server Error`: Server error
+
+### 3. Protected Task Endpoints (Integration with Existing API)
+All existing task endpoints from the backend core now require authentication:
+
+#### Get User's Tasks
+```
+GET /api/{user_id}/tasks
+```
+
+#### Headers
+- `Authorization: Bearer <jwt_token>`
+
+#### Path Parameters
+- `user_id` (string, required): The ID of the user whose tasks to retrieve
+
+#### Responses
+- `200 OK`: Successfully retrieved tasks (filtered by authenticated user)
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: JWT valid but user trying to access another user's tasks
+- `500 Internal Server Error`: Server error
+
+#### Create New Task
+```
+POST /api/{user_id}/tasks
+```
+
+#### Headers
+- `Authorization: Bearer <jwt_token>`
+- `Content-Type: application/json`
+
+#### Path Parameters
+- `user_id` (string, required): The ID of the user creating the task
+
+#### Request Body
+```json
+{
+  "title": "Task title",
+  "description": "Task description"
+}
+```
+
+#### Responses
+- `201 Created`: Task created successfully
+- `400 Bad Request`: Invalid request body
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: JWT valid but user trying to create task for another user
+- `500 Internal Server Error`: Server error
+
+#### Get Specific Task
+```
+GET /api/{user_id}/tasks/{id}
+```
+
+#### Headers
+- `Authorization: Bearer <jwt_token>`
+
+#### Path Parameters
+- `user_id` (string, required): The ID of the user whose task to retrieve
+- `id` (integer, required): The ID of the task
+
+#### Responses
+- `200 OK`: Task retrieved successfully (if belongs to authenticated user)
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: JWT valid but user trying to access another user's task
+- `404 Not Found`: Task not found
+- `500 Internal Server Error`: Server error
+
+#### Update Task
+```
+PUT /api/{user_id}/tasks/{id}
+```
+
+#### Headers
+- `Authorization: Bearer <jwt_token>`
+- `Content-Type: application/json`
+
+#### Path Parameters
+- `user_id` (string, required): The ID of the user whose task to update
+- `id` (integer, required): The ID of the task
+
+#### Request Body
+```json
+{
+  "title": "Updated task title",
+  "description": "Updated task description",
+  "completed": true
+}
+```
+
+#### Responses
+- `200 OK`: Task updated successfully (if belongs to authenticated user)
+- `400 Bad Request`: Invalid request body
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: JWT valid but user trying to update another user's task
+- `404 Not Found`: Task not found
+- `500 Internal Server Error`: Server error
+
+#### Delete Task
+```
+DELETE /api/{user_id}/tasks/{id}
+```
+
+#### Headers
+- `Authorization: Bearer <jwt_token>`
+
+#### Path Parameters
+- `user_id` (string, required): The ID of the user whose task to delete
+- `id` (integer, required): The ID of the task
+
+#### Responses
+- `200 OK`: Task deleted successfully (if belonged to authenticated user)
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: JWT valid but user trying to delete another user's task
+- `404 Not Found`: Task not found
+- `500 Internal Server Error`: Server error
+
+#### Update Task Completion Status
+```
+PATCH /api/{user_id}/tasks/{id}/complete
+```
+
+#### Headers
+- `Authorization: Bearer <jwt_token>`
+- `Content-Type: application/json`
+
+#### Path Parameters
+- `user_id` (string, required): The ID of the user whose task to update
+- `id` (integer, required): The ID of the task
+
+#### Request Body
+```json
+{
+  "completed": true
+}
+```
+
+#### Responses
+- `200 OK`: Task completion status updated successfully (if belongs to authenticated user)
+- `400 Bad Request`: Invalid request body
+- `401 Unauthorized`: Invalid or missing JWT token
+- `403 Forbidden`: JWT valid but user trying to update another user's task
+- `404 Not Found`: Task not found
+- `500 Internal Server Error`: Server error
+
+## Authentication Error Codes
+
+| Status Code | Error Code | Message |
+|-------------|------------|---------|
+| 401 | AUTH_TOKEN_INVALID | Invalid JWT token provided |
+| 401 | AUTH_TOKEN_EXPIRED | JWT token has expired |
+| 401 | AUTH_TOKEN_MISSING | No JWT token provided in request |
+| 403 | AUTH_ACCESS_DENIED | Valid token but insufficient permissions |
+| 403 | AUTH_USER_MISMATCH | Attempting to access another user's data |
+
+## Integration Points with Better Auth
+
+### Token Generation
+- Better Auth generates JWT tokens with HS256 algorithm
+- Token contains user ID in `sub` claim
+- Token validity period configurable via ACCESS_TOKEN_EXPIRE_MINUTES
+
+### Token Validation
+- Backend validates JWT signature using shared secret
+- Backend extracts user ID from `sub` claim
+- Backend enforces user data isolation using JWT user ID (not path parameter)

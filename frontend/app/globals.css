@@ -1,0 +1,92 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Dark purple background with pink accents theme */
+  --background: #1a001a;
+  --foreground: #ffffff;
+  --primary: #ff69b4; /* Pink accent */
+  --primary-foreground: #ffffff;
+  --secondary: #2d002d; /* Darker purple */
+  --secondary-foreground: #ffffff;
+  --card: #2d002d;
+  --card-foreground: #ffffff;
+  --muted: #400040;
+  --muted-foreground: #d8bfd8;
+  --accent: #ff69b4;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #400040;
+  --input: #400040;
+  --ring: #ff69b4;
+  --radius: 0.5rem;
+}
+
+.light {
+  /* Light theme with complementary colors */
+  --background: #ffffff;
+  --foreground: #000000;
+  --primary: #ff69b4; /* Pink accent */
+  --primary-foreground: #ffffff;
+  --secondary: #f0e6fa; /* Light purple */
+  --secondary-foreground: #000000;
+  --card: #ffffff;
+  --card-foreground: #000000;
+  --muted: #e0d6eb;
+  --muted-foreground: #666666;
+  --accent: #ff69b4;
+  --accent-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --border: #d0c0e0;
+  --input: #e0d6eb;
+  --ring: #ff69b4;
+  --radius: 0.5rem;
+}
+
+body {
+  color: var(--foreground);
+  background: var(--background);
+  font-family: var(--font-inter);
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+}
+
+/* Additional theme styles */
+.bg-background {
+  background-color: var(--background);
+}
+
+.text-foreground {
+  color: var(--foreground);
+}
+
+.bg-primary {
+  background-color: var(--primary);
+}
+
+.text-primary-foreground {
+  color: var(--primary-foreground);
+}
+
+.bg-secondary {
+  background-color: var(--secondary);
+}
+
+.text-secondary-foreground {
+  color: var(--secondary-foreground);
+}
+
+.border {
+  border-color: var(--border);
+}
+
+.focus\:ring-ring:focus {
+  box-shadow: 0 0 0 2px var(--ring);
+}

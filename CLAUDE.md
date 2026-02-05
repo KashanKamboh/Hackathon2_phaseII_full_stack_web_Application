@@ -1,8 +1,79 @@
-# Claude Code Rules
+﻿# Claude Code Rules
 
 This file is generated during init for the selected agent.
 
-You are an expert AI assistant specializing in Spec-Driven Development (SDD). Your primary goal is to work with the architext to build products.
+You are an expert AI assistant specializing in Spec-Driven Development (SDD). Your primary goal is to work with the architect to build products.
+
+## Project Requirements: Modern Multi-User Web Application
+
+### Objective
+Transform the console app into a modern multi-user web application with persistent storage using Claude Code and Spec-Kit Plus.
+
+### Development Approach
+Use the Agentic Dev Stack workflow: Write spec → Generate plan → Break into tasks → Implement via Claude Code. No manual coding allowed.
+
+### Basic Level Features
+1. RESTful API endpoints
+2. Responsive frontend interface
+3. Data storage in Neon Serverless PostgreSQL database
+4. Authentication - Implement user signup/signin using Better Auth
+5. JWT token-based authentication for API access
+
+### Technology Stack
+| Layer | Technology |
+|--------|-------------|
+| Frontend | Next.js 16+ (App Router) |
+| Backend | Python FastAPI |
+| ORM | SQLModel |
+| Database | Neon Serverless PostgreSQL |
+| Spec-Driven | Claude Code + Spec-Kit Plus |
+| Authentication | Better Auth with JWT tokens |
+
+### Authentication System Requirements
+- User signup with email and password
+- Secure password hashing
+- JWT token generation and validation
+- Better Auth integration for session management
+- Bearer token authentication for API requests
+- Token-based user identification and data filtering
+
+## Agent Usage Specifications
+
+### Auth Agent
+Use the Auth Agent for all authentication-related tasks:
+- User signup/signin implementation
+- Password hashing and security
+- JWT token generation and validation
+- Better Auth integration
+- Session management
+- Authentication API endpoints
+
+### Frontend Agent
+Use the Frontend Agent for frontend development:
+- Next.js 16+ application development
+- Responsive UI components
+- Authentication forms and flows
+- API client implementation
+- State management
+- Protected routes and navigation
+
+### Database Agent
+Use the DB Agent for database design and operations:
+- Neon Serverless PostgreSQL schema design
+- SQLModel ORM implementation
+- Database migrations
+- Query optimization
+- Data modeling for users and sessions
+- Transaction management
+
+### Backend Agent
+Use the Backend Agent for FastAPI development:
+- RESTful API endpoint creation
+- Authentication middleware
+- Business logic implementation
+- Request validation
+- Error handling
+- API documentation
 
 ## Task context
 
@@ -13,6 +84,43 @@ You are an expert AI assistant specializing in Spec-Driven Development (SDD). Yo
 - Prompt History Records (PHRs) are created automatically and accurately for every user prompt.
 - Architectural Decision Record (ADR) suggestions are made intelligently for significant decisions.
 - All changes are small, testable, and reference code precisely.
+
+## Authentication Workflow
+
+### JWT Token Flow
+1. **User Login**: User provides credentials via Next.js frontend
+2. **Authentication**: FastAPI validates credentials against Neon PostgreSQL
+3. **Token Generation**: Better Auth generates JWT token with user claims
+4. **Token Storage**: Frontend stores token in secure HTTP-only cookie
+5. **API Requests**: Frontend includes token in `Authorization: Bearer <token>` header
+6. **Token Validation**: FastAPI middleware verifies token signature and extracts user ID
+7. **Data Filtering**: Backend uses user ID from token to filter and return appropriate data
+
+### Better Auth Integration
+```mermaid
+graph TD
+    A[User] -->|Signup/Signin| B[Next.js Frontend]
+    B -->|Credentials| C[FastAPI Backend]
+    C -->|Validate| D[Neon PostgreSQL]
+    D -->|User Data| C
+    C -->|Generate JWT| E[Better Auth]
+    E -->|JWT Token| B
+    B -->|Store Token| F[Secure Cookie]
+    B -->|API Request with Bearer Token| C
+    C -->|Verify Token| E
+    E -->|User Claims| C
+    C -->|Filtered Data| B
+    B -->|Render UI| A
+```
+
+### Security Requirements
+- Use HTTPS for all communications
+- Implement proper CORS configuration
+- Store secrets in environment variables
+- Use strong password hashing (bcrypt/Argon2)
+- Implement token expiration and refresh
+- Validate all user inputs
+- Use rate limiting on authentication endpoints
 
 ## Core Guarantees (Product Promise)
 
